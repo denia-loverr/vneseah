@@ -1,0 +1,5 @@
+# vneseah.limit.<số> thay thế giới hạn mặc định. Chọn quyền cao nhất.
+default-limit: 5
+chat-search-seconds: 30
+# Dùng khi ViaVersion chỉ chạy trên proxy.
+force-chat-search: false

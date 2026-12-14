@@ -1,0 +1,8 @@
+type: sqlite
+mysql:
+  host: localhost
+  port: 3306
+  database: vneseah
+  username: vneseah
+  password: ''
+  pool-size: 4
