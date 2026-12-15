@@ -35,6 +35,13 @@ final class Menu implements Listener {
         active.clear();
     }
     private static Component plain(String label,TextColor color){return text(label,color).decoration(TextDecoration.ITALIC,false);}
+    private static String sortLabel(Sort sort) {
+        return switch (sort) {
+            case NEW -> "Mới nhất";
+            case LOW -> "Giá thấp nhất";
+            case HIGH -> "Giá cao nhất";
+        };
+    }
     private static Component detail(String label,String value){
         return plain("• ",DARK_GRAY).append(plain(label+": ",WHITE)).append(plain(value,TextColor.color(0x74F6B1)));
     }
@@ -52,8 +59,14 @@ final class Menu implements Listener {
         }
         public Inventory getInventory(){return inv;}
         void control(int slot,Material mat,String title,String hint,Runnable action){
+            control(slot, mat, title, List.of(plain(hint, WHITE)), action);
+        }
+        void control(int slot, Material mat, String title, List<Component> lore, Runnable action) {
             var stack=ItemStack.of(mat);
-            stack.editMeta(meta->{meta.displayName(plain(title,TextColor.color(0x74F6B1)));meta.lore(List.of(plain(hint,WHITE)));});
+            stack.editMeta(meta -> {
+                meta.displayName(plain(title, TextColor.color(0x74F6B1)));
+                meta.lore(lore);
+            });
             inv.setItem(slot,stack);left.put(slot,action);
         }
         void show(){if(player.openInventory(inv)!=null) active.put(player.getUniqueId(),this);}
@@ -141,7 +154,10 @@ final class Menu implements Listener {
                 if(lots.isEmpty()) s.control(22,Material.BARRIER,"ᴛʀốɴɢ","Không có vật phẩm",reload);
                 if(page.index()>0) s.control(parent==null?45:46,Material.ARROW,"← ᴛʀᴀɴɢ ᴛʀướᴄ","Xem trang trước",()->browse(p,page.at(page.index()-1),parent));
                 if(lots.size()>45) s.control(53,Material.ARROW,"ᴛʀᴀɴɢ sᴀᴜ →","Xem trang sau",()->browse(p,page.at(page.index()+1),parent));
-                s.control(47,Material.CAULDRON,"sắᴘ xếᴘ",switch(page.sort()){case NEW->"Mới nhất";case LOW->"Giá thấp nhất";case HIGH->"Giá cao nhất";},()->browse(p,page.cycle(),parent));
+                var sortLore = Arrays.stream(Sort.values())
+                        .map(sort -> plain("• " + sortLabel(sort), sort == page.sort() ? TextColor.color(0x74F6B1) : WHITE))
+                        .toList();
+                s.control(47, Material.CAULDRON, "sắᴘ xếᴘ", sortLore, () -> browse(p, page.cycle(), parent));
                 s.control(48,Material.COMPASS,"ᴛìᴍ ᴋɪếᴍ",page.query().isBlank()?"Nhập tên vật phẩm":"Đang tìm: "+page.query(),()->search(p,page,parent));
                 s.control(49,Material.ANVIL,"ʟàᴍ ᴍớɪ","Cập nhật danh sách",reload);
                 if(!page.mine()) s.control(50,Material.CHEST,"đồ ᴄủᴀ ᴛôɪ","Xem và thu hồi hàng đang bán",()->mine(p,page));
